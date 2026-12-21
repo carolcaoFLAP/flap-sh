@@ -187,6 +187,6 @@ contract QFlapEscrow {
         return ticketUsed[ticketHash];
     }
 }
-```
+
 
 
