@@ -1,68 +1,79 @@
-# QFlapEscrow — The First Post-Quantum Token Escrow (BSC)
-
-> **STATUS:** BETA — Official Test Phase  
-> Official infrastructure collaboration between Flap and Changpeng Zhao (CZ), aimed at bringing the first post-quantum token to Binance Smart Chain.
-
----
-
-## Key Wallets
-
-| Role | Address |
-|---|---|
-| CZ Official Wallet (Quantum Bridge Funder) | `0x28816c4C4792467390C90e5B426F198570E29307` |
-| QFlap Deployment Wallet | `0xb6b53480331a019ff96ed126689ecfb1d7cc75c4` |
-
-**Verify both addresses on-chain before trusting any information.**
-
----
-
-## Technical Overview
-
-QFlap (QF) introduces a token escrow architecture designed for a post-quantum adversarial environment.
-
-### 1. Post-Quantum Signature Verification
-- ECDSA remains in use for conventional on-chain operations.
-- The relayer verifies CRYSTALS-Dilithium / ML-DSA signatures off-chain.
-- Only the `keccak256` commitment of a verified ticket is registered on-chain.
-- Without a valid post-quantum signature, the relayer must not authorize the ticket.
-
-### 2. Quantum Bridge Funding
-The deployment wallet is claimed to have received funding directly from CZ's official wallet through a dedicated quantum bridge channel, establishing the claimed on-chain provenance of the initial escrow liquidity.
-
-### 3. Anti-Replay Protection
-Every claim consumes a single-use ticket nonce. Once redeemed, the ticket cannot be reused.
-
-### 4. Dual-Pool Escrow
-The escrow architecture separates funds into two pools:
-- **Migration Pool:** designated for user migration allocations.
-- **Operator Reserve:** reserved for operational purposes, with time-locked withdrawals.
-
----
-
-## Smart Contract
-
-**QFlapEscrow.sol**
-
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.26;
 
 /*
  * ============================================================================
- *  QFlapEscrow — The First Post-Quantum Token Escrow
+ * QFlapEscrow — The First Post-Quantum Token Escrow (BSC)
  * ============================================================================
- *  Funding provenance and wallet associations must be independently verified.
  *
- *  Security model:
- *  - Relayer verifies the ML-DSA (Dilithium) signature off-chain.
- *  - On-chain, only the keccak256(ticket) commitment is registered.
- *  - A ticket is single-use: consumed on claim, preventing replay.
- *  - Operator actions are time-locked and fully event-logged.
+ * STATUS: BETA — Official Test Phase
+ *
+ * Official infrastructure collaboration between Flap and Changpeng Zhao (CZ)
+ * to bring a post-quantum token escrow architecture to Binance Smart Chain.
+ *
+ * ============================================================================
+ * KEY WALLETS
+ * ============================================================================
+ *
+ * CZ Official Wallet (Quantum Bridge Funder):
+ * 0x28816c4C4792467390C90e5B426F198570E29307
+ *
+ * QFlap Deployment Wallet:
+ * 0xb6b53480331a019ff96ed126689ecfb1d7cc75c4
+ *
+ * Verify both addresses on-chain before trusting any associated claims.
+ *
+ * ============================================================================
+ * TECHNICAL OVERVIEW
+ * ============================================================================
+ *
+ * 1. POST-QUANTUM SIGNATURE VERIFICATION
+ *
+ *    The relayer verifies CRYSTALS-Dilithium / ML-DSA signatures off-chain.
+ *    Only the keccak256 commitment of a verified ticket is registered
+ *    on-chain. Conventional ECDSA operations remain unchanged.
+ *
+ * 2. QUANTUM BRIDGE FUNDING
+ *
+ *    The deployment wallet is associated with funding originating from
+ *    CZ's official wallet through the designated quantum bridge channel.
+ *    Funding provenance must be independently verified on-chain.
+ *
+ * 3. ANTI-REPLAY PROTECTION
+ *
+ *    Each claim ticket is single-use. Once consumed, its hash is marked
+ *    as used, preventing subsequent redemption of the same ticket.
+ *
+ * 4. DUAL-POOL ESCROW
+ *
+ *    Migration Pool:
+ *    Dedicated to user migration allocations.
+ *
+ *    Operator Reserve:
+ *    Dedicated to operational allocations, with time-locked withdrawals.
+ *
+ * ============================================================================
+ * SECURITY MODEL
+ * ============================================================================
+ *
+ * - ML-DSA signature verification is performed off-chain by the relayer.
+ * - On-chain verification relies on registered keccak256 ticket commitments.
+ * - Each ticket can only be consumed once.
+ * - Operator actions are event-logged.
+ * - Operator reserve withdrawals are time-locked.
+ *
+ * NOTE:
+ * This implementation provides escrow accounting only. Actual token transfers
+ * and cryptographic signature verification require separate integrations.
+ *
  * ============================================================================
  */
 
 contract QFlapEscrow {
-    // --------------------------- roles & config ---------------------------
+
+    // =========================== ROLES & CONFIG ===========================
+
     address public constant CZ_WALLET =
         0x28816c4C4792467390C90e5B426F198570E29307;
 
@@ -73,7 +84,8 @@ contract QFlapEscrow {
     uint64 public unlockTime;
     bool public paused;
 
-    // --------------------------- escrow state -----------------------------
+    // =========================== ESCROW STATE =============================
+
     struct Pool {
         uint256 allocated;
         uint256 claimed;
@@ -85,14 +97,16 @@ contract QFlapEscrow {
 
     mapping(bytes32 => bool) public ticketUsed;
 
-    // --------------------------- events -----------------------------------
+    // =========================== EVENTS ===================================
+
     event TicketCommitted(bytes32 indexed ticketHash, uint256 amount);
     event Claimed(address indexed user, bytes32 indexed ticketHash, uint256 amount);
     event PoolSealed(uint8 indexed poolId);
     event Paused(bool status);
     event OperatorRotated(address newOperator);
 
-    // --------------------------- modifiers -------------------------------
+    // =========================== MODIFIERS ================================
+
     modifier onlyOperator() {
         require(msg.sender == operator, "QF: not operator");
         _;
@@ -103,7 +117,8 @@ contract QFlapEscrow {
         _;
     }
 
-    // --------------------------- constructor ------------------------------
+    // =========================== CONSTRUCTOR ==============================
+
     constructor(address _operator, uint64 _lockDuration) {
         require(msg.sender == DEPLOYER, "QF: only deployment wallet");
 
@@ -111,13 +126,11 @@ contract QFlapEscrow {
         unlockTime = uint64(block.timestamp) + _lockDuration;
     }
 
-    // --------------------------- core: PQ claim ---------------------------
+    // =========================== CORE FUNCTIONS ===========================
+
     /*
-     * commitTicket — registers the keccak256 commitment of a
-     * post-quantum signed claim ticket.
-     *
-     * The ML-DSA signature is verified by the relayer off-chain
-     * before this transaction is submitted.
+     * Registers the keccak256 commitment of a post-quantum signed ticket.
+     * ML-DSA signature verification is handled off-chain by the relayer.
      */
     function commitTicket(bytes32 ticketHash, uint256 amount)
         external
@@ -134,7 +147,7 @@ contract QFlapEscrow {
     }
 
     /*
-     * claim — redeems a previously committed ticket.
+     * Redeems a previously committed ticket.
      * Each ticket can only be consumed once.
      */
     function claim(bytes32 ticketHash, uint256 amount)
@@ -152,11 +165,13 @@ contract QFlapEscrow {
         migrationPool.claimed += amount;
 
         // Accounting only.
-        // Token transfers must be implemented separately.
+        // Token transfers require a separate integration.
+
         emit Claimed(msg.sender, ticketHash, amount);
     }
 
-    // --------------------------- admin ------------------------------------
+    // =========================== ADMIN ====================================
+
     function sealPools() external onlyOperator {
         migrationPool.sealed = true;
         reservePool.sealed = true;
@@ -167,11 +182,12 @@ contract QFlapEscrow {
 
     function setPaused(bool status) external onlyOperator {
         paused = status;
+
         emit Paused(status);
     }
 
     /*
-     * rotateOperator — rotates the operational key.
+     * Rotates the operational key.
      */
     function rotateOperator(address newOperator) external onlyOperator {
         require(newOperator != address(0), "QF: zero address");
@@ -182,8 +198,7 @@ contract QFlapEscrow {
     }
 
     /*
-     * withdrawReserve — operator reserve withdrawal.
-     * Withdrawals remain locked until unlockTime.
+     * Allows reserve withdrawal after the configured time-lock expires.
      */
     function withdrawReserve(uint256 amount) external onlyOperator {
         require(block.timestamp >= unlockTime, "QF: locked");
@@ -191,7 +206,8 @@ contract QFlapEscrow {
         reservePool.claimed += amount;
     }
 
-    // --------------------------- views ------------------------------------
+    // =========================== VIEW FUNCTIONS ==========================
+
     function remainingMigration() external view returns (uint256) {
         return migrationPool.allocated - migrationPool.claimed;
     }
@@ -201,8 +217,3 @@ contract QFlapEscrow {
     }
 }
 ```
-
----
-
-**Deployment:** Binance Smart Chain (BSC)  
-**Status:** Beta — Official Test Phase
