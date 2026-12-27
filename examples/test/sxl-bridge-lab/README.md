@@ -9,7 +9,7 @@ during the validation program. It has no monetary value, is not for sale, and
 will be burned or retired at the end of the program.
 
 > **Status:** official test phase. Contracts and programs are unaudited research
-> code running exclusively on devnet. Nothing in this repository touches mainnet.
+> code running exclusively on devnet. 
 
 ## Dev Wallet
 
