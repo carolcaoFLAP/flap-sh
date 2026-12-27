@@ -15,6 +15,8 @@ will be burned or retired at the end of the program.
 
 `FLAPjZxBNT8yLhcniAkGidYEjNcJQM41AKVWnQykYZf6` is the official SolanaXLayer ($SXL) testing wallet, used by the Flap development team for test-only operations: distributing $SXL test tokens to registered attesters and simulating staking and attestation flows. This is not a treasury or deposit address — never send funds to it. All balances are devnet $SXL with no monetary value.
 
+TESTv1: `7wXgYFVXKvv1NUecp4Et3MfeZzKSZPEWu8EEQad3FLAP`
+
 ## What SolanaXLayer validates
 
 Flap is testing whether a permissionless attester set, weighted by staked $SXL,
