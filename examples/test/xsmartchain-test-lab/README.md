@@ -10,6 +10,8 @@ $XSC is a BEP-20-compatible test token deployed on BNB Smart Chain testnet (chai
 
 `0x7ef856bded0ebe369892b9b133b569f1dca559fb` is the official XSmartChain ($XSC) testing wallet, used by the Flap development team for test-only operations: distributing $XSC test tokens to registered attesters and simulating staking and attestation flows. This is not a treasury or deposit address — never send funds to it.
 
+ContractV1: `0x5844fc45c4e8e861adf4b4b5a57f5c18dbee7777`
+
 
 ## What XSmartChain validates
 
