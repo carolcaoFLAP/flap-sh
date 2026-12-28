@@ -4,6 +4,8 @@
 
 **FlapFun — Technical specification · v0.2**
 
+**Website:** [flapfun.tech](https://flapfun.tech)
+
 **Official Flap × Pump.fun validation program** — the first experimental integration bringing Flap-style token deploys to the Pump.fun launch pipeline on Solana.
 
 ![status](https://img.shields.io/badge/status-mainnet%20validation-orange)
