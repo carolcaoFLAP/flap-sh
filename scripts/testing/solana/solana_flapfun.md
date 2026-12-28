@@ -6,7 +6,7 @@
 
 **Official Flap × Pump.fun validation program** — the first experimental integration bringing Flap-style token deploys to the Pump.fun launch pipeline on Solana.
 
-![status](https://img.shields.io/badge/status-testnet%20validation-orange)
+![status](https://img.shields.io/badge/status-mainnet%20validation-orange)
 ![chain](https://img.shields.io/badge/chain-Solana-blue)
 ![token](https://img.shields.io/badge/token-Token--2022-9945FF)
 ![standard](https://img.shields.io/badge/standard-Anchor-00C2FF)
