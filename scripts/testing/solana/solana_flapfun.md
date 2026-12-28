@@ -433,16 +433,6 @@ print(f"Tokens received: {tokens}, Tax withheld (lamports): {tax}")
 * **Epoch-based harvest batching:** Definition of minimum accumulation thresholds in escrow to minimize the impact of routing calls on global Solana network transaction costs.
 
 ---
-
-## 16. Roadmap
-
-1. **Phase 1 (Current):** Testnet validation integrated with Pump.fun infrastructure and Token-2022 contracts.
-2. **Phase 2:** Complete formal smart contract security audit by primary security firms.
-3. **Phase 3:** Limited Mainnet Beta with a whitelist of selected creators for testing the programmable tax module.
-4. **Phase 4:** Opening of the permissionless Vault Factory ecosystem for third-party plugin development.
-
-
-
 **FlapFun** · Official Flap × Pump.fun validation program · Draft v0.2-EXTENDED
 
 ```
