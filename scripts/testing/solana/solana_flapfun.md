@@ -233,7 +233,7 @@ The FlapFun vanity address mechanism ensures that every generated mint complies 
 
 * **Derivation Algorithm:** The mint public key is derived by solving partial nonce collision via an iterative off-chain generator:
 
-$$\text{Mint}_{\text{pubkey}} = \text{Pubkey::create\_program\_address}(\[\text{seed\_prefix}, \text{creator\_pubkey}, \text{nonce}\], \text{ProgramId})$$
+$$\text{Mint}_{\text{pubkey}} = \text{Pubkey::create\_program\_address}(\text{seed_prefix}, \text{creator\_pubkey}, \text{nonce}, \text{ProgramId})$$
 
 * **Acceptance Criterion:** The `flapfun_launch` program verifies that the Base58 string of the mint contains the literal sequence `"FLAP"` exactly at the specified index or as a validated prefix via an `initialize_with_vanity` instruction.
 * **Sybil/Collision Resistance:** The computational cost for nonce grinding is limited to a few thousand local CPU cycles, allowing direct integration into client-side SDK flows without requiring centralized relay services.
