@@ -1,4 +1,3 @@
-```markdown
 <div align="center">
 
 ```
@@ -457,7 +456,7 @@ print(f"Tokens received: {tokens}, Tax withheld (lamports): {tax}")
 3. **Phase 3:** Limited Mainnet Beta with a whitelist of selected creators for testing the programmable tax module.
 4. **Phase 4:** Opening of the permissionless Vault Factory ecosystem for third-party plugin development.
 
----
+
 
 **FlapFun** · Official Flap × Pump.fun validation program · Draft v0.2-EXTENDED
 
