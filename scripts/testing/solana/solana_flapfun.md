@@ -282,7 +282,7 @@ Tax management is not based on complex transfer hooks (which would increase the 
 * **Collection Authority:** The `TaxAuthority` account (a derived PDA with seed `["tax-auth", mint]`) is the only entity authorized to invoke the `withdraw_withheld_tokens_from_accounts` instruction.
 * **Decreasing Monotonicity:** The `tax_bps` parameter is stored in a `TaxConfig` registry with an in-program control constraint:
 
-$$\text{tax\_bps}_{\text{new}} \le \text{tax\_bps}_{\text{current}}$$
+$$\text{tax bps}_{\text{new}} \le \text{tax bps}_{\text{current}}$$
 
 This property mathematically guarantees that no creator can retroactively increase the tax after launch, eliminating the risk of a "tax rug pull".
 
